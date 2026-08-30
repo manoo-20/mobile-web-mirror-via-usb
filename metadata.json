@@ -1,0 +1,6 @@
+{
+  "name": "Android Web Mirror",
+  "description": "A Windows local web application for mirroring and interacting with Android phones over USB using ADB and scrcpy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

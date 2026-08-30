@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Android USB Mirror</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-layout" id="appRoot">
+        <!-- Top Navigation Header -->
+        <header class="top-nav" id="topNav">
+            <div class="brand-group">
+                <div class="logo-mark" id="logoMark">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                        <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1 class="brand-title">Android USB Mirror</h1>
+                    <span class="brand-badge" id="backendBadge">Local USB Bridge</span>
+                </div>
+            </div>
+
+            <!-- Device Quick Status in Header -->
+            <div class="header-device-info" id="headerDeviceInfo">
+                <div class="device-pill" id="devicePill">
+                    <span class="status-indicator-dot" id="headerStatusDot"></span>
+                    <span class="device-label" id="headerDeviceLabel">Scanning for USB device...</span>
+                </div>
+                <select id="deviceSelector" class="device-dropdown" style="display: none;">
+                    <option value="">Select Device...</option>
+                </select>
+            </div>
+
+            <!-- Mirroring Primary Actions -->
+            <div class="header-actions">
+                <button class="btn btn-primary" id="btnStartMirror">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    <span>START MIRRORING</span>
+                </button>
+                <button class="btn btn-danger" id="btnStopMirror" disabled>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="6" y="6" width="12" height="12"></rect>
+                    </svg>
+                    <span>STOP</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- System Notification / Alert Banner -->
+        <div class="alert-banner" id="alertBanner" style="display: none;">
+            <div class="alert-content">
+                <span class="alert-icon" id="alertIcon">⚠️</span>
+                <span class="alert-message" id="alertMessage">Connecting...</span>
+            </div>
+            <button class="alert-dismiss" id="alertDismiss">&times;</button>
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="main-stage">
+            <!-- Left / Center: Interactive Phone Mirror Screen -->
+            <section class="mirror-container" id="mirrorContainer">
+                <div class="phone-frame" id="phoneFrame">
+                    <!-- Phone Notch / Earpiece -->
+                    <div class="phone-speaker"></div>
+                    <div class="phone-camera-hole"></div>
+
+                    <!-- Interactive Screen Canvas Area -->
+                    <div class="screen-viewport" id="screenViewport" tabindex="0" title="Click and drag to interact. Focus to type with keyboard.">
+                        <!-- Live Mirror Image Stream -->
+                        <img id="liveStreamImg" src="/video_feed" alt="Android Screen Stream" class="screen-feed" />
+                        
+                        <!-- Offline / Standby Screen Overlay -->
+                        <div class="screen-standby" id="screenStandby">
+                            <div class="standby-icon">📱</div>
+                            <h3 class="standby-title" id="standbyTitle">No Android Device Active</h3>
+                            <p class="standby-desc" id="standbyDesc">Connect phone via USB and enable USB debugging to begin mirroring.</p>
+                            <div class="standby-checklist">
+                                <div class="step-item"><span class="step-num">1</span> Connect USB cable to PC</div>
+                                <div class="step-item"><span class="step-num">2</span> Enable USB Debugging on phone</div>
+                                <div class="step-item"><span class="step-num">3</span> Tap "Allow" on phone prompt</div>
+                            </div>
+                        </div>
+
+                        <!-- Touch Interaction Ripple -->
+                        <div class="touch-ripple" id="touchRipple"></div>
+                    </div>
+
+                    <!-- Touch Bar / Bottom Indicator -->
+                    <div class="phone-bottom-bar"></div>
+                </div>
+
+                <!-- Hardware Navigation Buttons Under Phone -->
+                <div class="hardware-controls" id="hardwareControls">
+                    <button class="nav-btn" id="btnNavBack" title="Back (Escape)">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                        <span>Back</span>
+                    </button>
+                    <button class="nav-btn" id="btnNavHome" title="Home">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
+                        <span>Home</span>
+                    </button>
+                    <button class="nav-btn" id="btnNavRecents" title="Recent Apps">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                        </svg>
+                        <span>Recent</span>
+                    </button>
+                    <button class="nav-btn" id="btnNavPower" title="Power / Lock">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+                            <line x1="12" y1="2" x2="12" y2="12"></line>
+                        </svg>
+                        <span>Power</span>
+                    </button>
+                    <button class="nav-btn" id="btnNavVolUp" title="Volume Up">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                        <span>Vol +</span>
+                    </button>
+                    <button class="nav-btn" id="btnNavVolDown" title="Volume Down">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                        <span>Vol -</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Sidebar: Diagnostics, Controls & Quick Text Input -->
+            <aside class="sidebar-panel" id="sidebarPanel">
+                <!-- Device Details Card -->
+                <div class="card" id="deviceCard">
+                    <div class="card-header">
+                        <h2 class="card-title">Device Information</h2>
+                        <span class="status-badge" id="badgeDeviceState">Disconnected</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-grid">
+                            <div class="info-row">
+                                <span class="info-label">Model</span>
+                                <span class="info-value" id="valModel">--</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Serial</span>
+                                <span class="info-value font-mono" id="valSerial">--</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Android OS</span>
+                                <span class="info-value" id="valAndroid">--</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Resolution</span>
+                                <span class="info-value" id="valResolution">--</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Battery</span>
+                                <span class="info-value" id="valBattery">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Connection Checklist Card -->
+                <div class="card" id="statusCard">
+                    <div class="card-header">
+                        <h2 class="card-title">Connection Status</h2>
+                    </div>
+                    <div class="card-body">
+                        <ul class="status-checklist">
+                            <li class="status-item" id="itemUsb">
+                                <span class="status-dot"></span>
+                                <span class="status-text">USB Connected</span>
+                            </li>
+                            <li class="status-item" id="itemAdb">
+                                <span class="status-dot"></span>
+                                <span class="status-text">ADB Authorized</span>
+                            </li>
+                            <li class="status-item" id="itemScrcpy">
+                                <span class="status-dot"></span>
+                                <span class="status-text">Mirroring Active</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Quick Text Dispatch Card -->
+                <div class="card" id="keyboardCard">
+                    <div class="card-header">
+                        <h2 class="card-title">Keyboard & Text Injection</h2>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-subtitle">Click into the phone screen to type directly, or paste text below:</p>
+                        <form id="textForm" class="text-input-group">
+                            <input type="text" id="phoneTextInput" class="text-input" placeholder="Type or paste text to send to phone..." />
+                            <button type="submit" class="btn btn-secondary" id="btnSendText">Send</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Quick Tips Card -->
+                <div class="card guide-card" id="guideCard">
+                    <div class="card-header">
+                        <h2 class="card-title">Interaction Shortcuts</h2>
+                    </div>
+                    <div class="card-body tips-body">
+                        <div class="tip-line"><kbd>Click</kbd> Tap on screen</div>
+                        <div class="tip-line"><kbd>Click + Drag</kbd> Swipe / Scroll</div>
+                        <div class="tip-line"><kbd>Hold 0.7s</kbd> Long Press</div>
+                        <div class="tip-line"><kbd>Mouse Wheel</kbd> Quick Scroll</div>
+                        <div class="tip-line"><kbd>Esc</kbd> Android Back</div>
+                        <div class="tip-line"><kbd>Enter / Backspace</kbd> Forwarded directly</div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Main Client Script -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
